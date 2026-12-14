@@ -18,6 +18,12 @@ routerAdd(
       return e.notFoundError('Declaração não encontrada')
     }
 
+    // Isolamento: a declaração deve pertencer ao escritório do usuário autenticado.
+    const escId = e.auth ? e.auth.getString('escritorio_id') : ''
+    if (!escId || dec.getString('escritorio_id') !== escId) {
+      return e.forbiddenError('Declaração não pertence ao seu escritório.')
+    }
+
     let resRecord
     try {
       resRecord = $app.findFirstRecordByData('resultados', 'declaracao_id', decId)
